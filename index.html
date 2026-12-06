@@ -38,6 +38,17 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.1;text-wrap:balan
 h1{font-size:34px;margin:0}
 h2{font-size:27px;margin:34px 0 10px;color:var(--acc);scroll-margin-top:66px}
 h3{font-size:20px;margin:22px 0 6px;scroll-margin-top:66px;color:var(--mut);letter-spacing:.02em}
+.hd{scroll-margin-top:66px}
+.hd>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px}
+.hd>summary::-webkit-details-marker{display:none}
+.hd>summary::before{content:'\25B8';flex:none;width:14px;color:var(--acc);font-size:16px;transition:transform .15s}
+.hd[open]>summary::before{transform:rotate(90deg)}
+.hd>summary>h3,.hd>summary>h4{margin:0}
+.hd.l1{margin:22px 0 6px}
+.hd.l2{margin:12px 0 4px 6px}
+.hd.l2>summary>h4{font-family:var(--disp);font-size:17px;color:var(--mut);letter-spacing:.02em}
+.hd .cnt{font-size:13px;color:var(--mut);font-weight:400}
+.hd.l2>.rows,.hd.l2>p{margin-left:22px}
 p{margin:0 0 10px}
 .mut{color:var(--mut);font-size:14px}
 a{color:var(--acc)}
@@ -267,7 +278,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <p style="font-size:14.5px"><b>Submission fee</b> labels: green means free or no fee listed, orange means a fee applies in some cases, and "Not stated" means the call does not mention one, so check before submitting.</p>
 <p style="font-size:14.5px"><b>Indexing</b> labels (checked 5 Nov 2026): green = Scopus Q1–Q2, WoS SSCI/SCIE, Sinta 1–2, ABDC A/A*; orange = Scopus Q3–Q4, WoS ESCI, Sinta 3–6, DOAJ, EconLit; grey = not indexed or unconfirmed. Scopus quartiles follow SCImago SJR 2025, WoS follows the Clarivate Master Journal List, ABDC follows the 2022 list. One outlet can carry several labels; open an event to see each journal.</p>
 <p style="font-size:14.5px"><b>Warning</b> labels (added 6 Nov 2026) flag common signs of publication brokers or predatory journals: the journal or publisher is not named, submission goes to a personal Gmail/Hotmail or WhatsApp, indexing claims cannot be checked, "book your slot" wording, a commercial organiser, a new journal without ISSN or indexing, or promises not on the official site. Red <b>&#9940; HIGH RISK</b> = several strong signs, not recommended. Outlined <b>&#9888; CAUTION</b> = verify first; the publisher may still be legitimate. Open an event to see its reasons.</p><p style="font-size:14.5px"><b>PAK</b> labels (added 6 Nov 2026) say whether the output can be claimed as angka kredit for an Indonesian lecturer&#39;s academic rank, under Kepmendiktisaintek 39/M/KEP/2026: <b>&#9989; Claimable</b> and can meet syarat khusus; <b>&#128993; With conditions</b> (depends on indexing, publisher or SJR); <b>&#128313; Small credit</b> (presentation only, 5 points); <b>&#9940; Likely not credited</b> (journal outside Scopus/WoS, no ISSN, or unnamed); <b>&mdash; Not a scholarly output</b> (job, grant, fellowship, training). Each label shows an estimated figure (&asymp; points for a sole author); the event card splits it by author position: first + corresponding author 60%, co-author of 2 authors 40%, co-author of 3 authors 20%. Open an event for details.</p>
-<p style="font-size:14.5px"><b>Working week</b> (added 29 Nov 2026) lists every open step for Monday to Friday, day by day, including events that are still running and the Not a paper items. On Saturday and Sunday it shows next week, so you can plan the week ahead on Saturday; from Monday to Friday it shows the current week, with next week folded underneath in Now. The Dashboard shows a one-line summary per day; Now shows the full rows with Done boxes.</p>
+<p style="font-size:14.5px"><b>Working week</b> (added 29 Nov 2026) lists every open step for Monday to Friday, day by day, including events that are still running and the Not a paper items. On Saturday and Sunday it shows next week, so you can plan the week ahead on Saturday; from Monday to Friday it shows the current week, with next week folded underneath in Now. In Now, the week and each day are headings you can fold like Word headings: tap the ▸ heading to hide or show what is under it (added 6 Dec 2026). The Dashboard shows a one-line summary per day; Now shows the full rows with Done boxes.</p>
 <p style="font-size:14.5px"><b>Events</b> has two views: By event (one card per event, with every detail) and By date (every upcoming step, month by month). Switch with the two buttons at the top. <b>Index filter</b> (Events, By type): show only events whose outlet is Scopus Q1–Q2, any Scopus, Web of Science, or Sinta. Sort by index puts the strongest outlets first. Claims by organisers or posters do not count as indexed.</p>
 <p style="font-size:14.5px"><b>My submission</b> in each event card records your own manuscript for that event. Pick a status and its date, add the manuscript title, journal and manuscript ID, and a revision due date when you get one; tap Save. Each status change is logged with its date, and the status shows as a label on the event. This data stays on this page.</p>
 <p style="font-size:14.5px"><b>Not a paper</b> (added 7 Nov 2026) holds the opportunities with nothing to submit as a paper or abstract: jobs, fellowships, research grants, guest editing and free classes. They appear only in that tab, with their own Coming up, Overdue and Done lists, so the other tabs count papers only. Their calendar reminders still run.</p>
@@ -339,8 +350,10 @@ function pekanJudul(mon,next){var d=pd(today),w=d.getDay();return (w===6||w===0|
 function pekanFull(mon,next){var P=pekanData(mon),dl=P.L.filter(function(x){return x.t.jenis==='deadline'}).length;
  var h='<p class="mut">Monday to Friday, '+rentang({mulai:P.a,akhir:P.f})+': '+(P.L.length?P.L.length+(P.L.length===1?' step':' steps')+', '+dl+(dl===1?' deadline':' deadlines')+'.':'nothing scheduled.')+'</p>';
  P.hr.forEach(function(s,i){var x=pd(s),it=P.hari[i];if(s<today&&!it.length)return;
-  h+='<h3>'+HRP[x.getDay()]+', '+x.getDate()+' '+BLN[x.getMonth()]+'</h3>'+(it.length?'<div class="rows">'+it.map(function(y){return baris(y)}).join('')+'</div>':'<p class="mut">Nothing scheduled.</p>')});
+  h+=lipat('hari-'+s,'h4',HRP[x.getDay()]+', '+x.getDate()+' '+BLN[x.getMonth()]+' <span class="cnt">· '+(it.length?it.length+(it.length===1?' step':' steps'):'nothing')+'</span>',(it.length?'<div class="rows">'+it.map(function(y){return baris(y)}).join('')+'</div>':'<p class="mut">Nothing scheduled.</p>'),true,'l2')});
  return h}
+function lipat(key,tag,judul,isi,buka,lv,id){var o=buka?!open['tutup-'+key]:!!open[key];
+ return '<details class="hd '+(lv||'l1')+'"'+(id?' id="'+id+'"':'')+(buka?' data-c="'+key+'"':' data-o="'+key+'"')+(o?' open':'')+'><summary><'+tag+'>'+judul+'</'+tag+'></summary>'+isi+'</details>'}
 function pekanRingkas(){var mon=pekanMon(),P=pekanData(mon),d=pd(today),w=d.getDay();
  var h='<h2>'+pekanJudul(mon)+' (Mon–Fri) · '+rentang({mulai:P.a,akhir:P.f})+'</h2>';
  if(!P.L.length)return h+'<p class="mut">Nothing scheduled this working week. <a href="#sekarang">Open Now</a></p>';
@@ -383,8 +396,8 @@ function render(){
  if(lewat.length)h+='<p class="note"><a href="#lewat"><b>'+lewat.length+(lewat.length===1?' step is':' steps are')+' overdue and not done.</b> See Past in History</a></p>';
  var blm=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup&&x.t.akhir>=today}),t7=blm.filter(function(x){return sisa(x.t.mulai)<=7}),t30=blm.filter(function(x){var z=sisa(x.t.mulai);return z>7&&z<=30});
  var pm=pekanMon(),pw=pd(today).getDay();
- h+='<h3 id="pekan">'+pekanJudul(pm)+' (Mon–Fri)</h3>'+pekanFull(pm);
- if(pw>=1&&pw<=5){var nm2=new Date(pm.getFullYear(),pm.getMonth(),pm.getDate()+7);h+='<details data-o="pekan-next"'+(open['pekan-next']?' open':'')+'><summary><b>Next week (Mon–Fri)</b></summary>'+pekanFull(nm2,true)+'</details>'}
+ h+=lipat('pekan-ini','h3',pekanJudul(pm)+' (Mon–Fri)',pekanFull(pm),true,'l1','pekan');
+ if(pw>=1&&pw<=5){var nm2=new Date(pm.getFullYear(),pm.getMonth(),pm.getDate()+7);h+=lipat('pekan-next','h3','Next week (Mon–Fri)',pekanFull(nm2,true),false,'l1')}
  var diPekan={};pekanData(pm).L.forEach(function(x){diPekan[x.t.id]=1});t7=t7.filter(function(x){return !diPekan[x.t.id]});t30=t30.filter(function(x){return !diPekan[x.t.id]});
  if(t7.length)h+='<h3>Other steps within 7 days</h3><div class="rows">'+t7.map(baris).join('')+'</div>';
  if(t30.length)h+='<h3>8–30 days</h3><div class="rows">'+t30.map(baris).join('')+'</div>';
@@ -423,7 +436,7 @@ function render(){
 function kartu(o){var k=o.k,n=o.nxt,oid='k-'+k.kode;
   var f=function(l,v){return v&&v!=='—'?'<div><dt>'+l+'</dt><dd>'+linkify(v)+'</dd></div>':''};
   return '<details class="keg" data-o="'+oid+'"'+(open[oid]?' open':'')+'><summary><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta"><span class="fit">Fit: '+esc(k.cocok)+'</span>'+feeTag(k)+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+'<span>'+o.done+'/'+k.tahap.length+' steps</span><button class="arc2" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'">Archive</button>'+noteChip(k)+'</div>'+notePrev(k)+'</summary><dl><div>'+noteBox(k)+'</div><div><dt>My submission</dt><dd>'+pipeForm(k)+'</dd></div><div><dt>Original announcement</dt><dd>'+shots(k)+'</dd></div><div><dt>Official source</dt><dd>'+srcLink(k)+'</dd></div>'+f('Submission fee & costs',k.biaya)+f('Event',k.nama)+f('Organiser',k.penyelenggara)+f('Dates',k.tanggal)+f('Venue',k.tempat)+f('Mode',k.moda)+f('What to do',k.todo)+f('Requirements',k.syarat)+f('Outcome',k.output)+idxDet(k)+f('Link',k.link)+f('Contact',k.kontak)+f('Notes',k.catatan)+'<div><dt>Steps</dt><dd><ul class="steps">'+k.tahap.map(function(t){return '<li class="t-'+tone(t,k)+'"><span class="pill">'+rentang(t)+'</span><span>'+esc(t.judul)+'</span></li>'}).join('')+'</ul></dd></div>'+f('Source',k.sumber)+'</dl></details>'}
-document.addEventListener('toggle',function(e){var o=e.target.getAttribute&&e.target.getAttribute('data-o');if(o){if(e.target.open)open[o]=1;else delete open[o]}},true);
+document.addEventListener('toggle',function(e){var o=e.target.getAttribute&&e.target.getAttribute('data-o');if(o){if(e.target.open)open[o]=1;else delete open[o]}var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(c){if(e.target.open)delete open['tutup-'+c];else open['tutup-'+c]=1}},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('lb').hidden)tutupLb()});
 document.addEventListener('click',function(e){
  if(e.target.id==='lbtutup'){tutupLb();return}
