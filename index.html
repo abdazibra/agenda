@@ -217,6 +217,16 @@ nav a.on{background:var(--acc);color:var(--bg)}
 #alarm .ai span em{display:block;font-style:normal;font-weight:400;font-size:12.5px;opacity:.9}
 #alarm.mini .ai:not(:first-of-type){display:none}
 #alarm.mini{padding:6px 8px 7px}
+.kp{display:grid;grid-template-columns:minmax(0,1fr) 96px;margin:4px 0 6px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.kp .kv{padding:5px 8px;background:var(--c);color:var(--f);min-width:0}
+.kp .kv small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+.kp .kv b{display:block;font:700 18px/1.1 var(--disp);letter-spacing:.02em}
+.kp .kv span{display:block;font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.kp .ka{padding:5px 6px;text-align:center;background:var(--soft);color:var(--fg);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:1px}
+.kp .ka small{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.kp .ka b{font:700 21px/1 var(--disp);font-variant-numeric:tabular-nums}
+.kp .ka span{font-size:11px;line-height:1.2;color:var(--mut)}
+.kpw{font-size:12px;margin:-2px 0 4px}
 .row.urg{border:2px solid var(--crit)}
 .row.h0,#alarm .ai.h0{animation:denyut 1.6s ease-in-out infinite}
 @keyframes denyut{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.6)}50%{box-shadow:0 0 0 7px rgba(217,48,37,0)}}
@@ -500,7 +510,7 @@ function alarmView(A){
  if(!n){el.hidden=true;el.innerHTML='';return}
  var nav=document.querySelector('nav');el.style.top='calc(env(safe-area-inset-top,0px) + '+((nav&&nav.offsetHeight)||52)+'px + 6px)';
  var it=u.slice(0,4).map(function(x){var d=sisa(x.t.mulai);
-  return '<button class="ai'+(d<=1?' h0':'')+'" type="button" data-al="'+esc(x.t.id)+'"><b>'+(d===0?'TODAY':d)+'<small>'+(d===0?'':d===1?'DAY LEFT':'DAYS LEFT')+'</small></b><span>'+esc(x.t.judul)+'<em>'+esc(x.k.singkat)+' · '+HRP[pd(x.t.mulai).getDay()]+' '+rentang(x.t)+'</em></span></button>'}).join('');
+  return '<button class="ai'+(d<=1?' h0':'')+'" type="button" data-al="'+esc(x.t.id)+'"><b>'+(d===0?'TODAY':d)+'<small>'+(d===0?'':d===1?'DAY LEFT':'DAYS LEFT')+'</small></b><span>'+esc(x.t.judul)+'<em>'+esc(x.k.singkat)+' · '+HRP[pd(x.t.mulai).getDay()]+' '+rentang(x.t)+'</em>'+(kpMini(x.k)?'<em><strong>'+esc(kpMini(x.k))+'</strong></em>':'')+'</span></button>'}).join('');
  el.innerHTML='<div class="ah"><span>⚠ '+n+(n===1?' step due':' steps due')+' within 3 days</span>'+(n>4?'<a href="#sekarang">+'+(n-4)+' more</a>':'')+'</div>'+it;el.hidden=false}
 window.addEventListener('scroll',function(){var a=document.getElementById('alarm');if(a&&!a.hidden)a.classList.toggle('mini',window.scrollY>160)},{passive:true});
 function favIcon(n){try{var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d');
@@ -545,7 +555,13 @@ var SARAN={"JRF": {"level": "ikut", "label": "✅ GO", "alasan": "Scopus Q2 + Wo
 function saranChip(k){var s=k.saran||SARAN[k.kode];if(!s)return "";var c={ikut:"ix-hi",timbang:"ix-mid",lewati:"wsp wsp-mid",arsip:"ix-none"}[s.level]||"";return '<span class="tag '+c+'" title="My advice: go or not">'+esc(s.label)+(s.singkat?': '+esc(s.singkat):'')+'</span>'}
 function pakWhy(p){var t=(p&&p.teks||'').split(/\.\s/)[0];if(t.length>95)t=t.slice(0,92).replace(/\s+\S*$/,'')+'…';return t}
 function saranDet(k){var s=k.saran||SARAN[k.kode];if(!s)return "";return '<div><dt>Should I go?</dt><dd>'+saranChip(k)+'<p style="margin:4px 0">'+esc(s.alasan)+'</p></dd></div>'}
-function tagRow(k){var pc=pipeChip(k);return ((k.saran||SARAN[k.kode])?'<div class="idx">'+saranChip(k)+'</div>':'')+(k.waspada?'<div class="idx">'+wspChip(k)+'</div>':'')+((k.tags&&k.tags.length)?'<div class="tags">'+k.tags.map(function(g){return '<span class="tag">'+esc(g)+'</span>'}).join('')+'</div>':'')+idxRow(k)+(k.pak?'<div class="idx">'+pakChip(k)+(pakWhy(k.pak)?'<div class="mut" style="font-size:12px;margin:1px 0 0">'+esc(pakWhy(k.pak))+'</div>':'')+'</div>':'')+(pc?'<div class="idx">'+pc+'</div>':'')}
+function akNum(p){var a=p&&p.ak;if(!a)return p&&(p.status==='na'||p.status==='tidak')?'0':'—';if(a.hi===0)return '0';if(a.est===null||a.est===undefined)return akF(a.lo)+'–'+akF(a.hi)+'?';return '≈'+akF(a.est)}
+var AKST={ya:'claimable',syarat:'with conditions',kecil:'small (presentation)',tidak:'likely not credited',na:'not a scholarly output'};
+var KPV={ikut:['t-done','GO'],timbang:['t-week','THINK IT OVER'],lewati:['t-tutup','SKIP'],arsip:['t-tutup','ARCHIVE']};
+function kpBar(k){var s=k.saran||SARAN[k.kode],p=k.pak;if(k.nonpaper||(!s&&!p))return '';var v=s&&KPV[s.level]||['t-far','NO ADVICE YET'];
+ return '<div class="kp" title="Should I go, and how many credit points (AK jabfung)?"><div class="kv '+v[0]+'"><small>Should I go?</small><b>'+(s?esc(s.label):v[1])+'</b>'+(s&&s.singkat?'<span>'+esc(s.singkat)+'</span>':'')+'</div><div class="ka"><small>AK</small><b>'+esc(akNum(p))+'</b><span>'+esc(p?(AKST[p.status]||''):'not assessed')+'</span></div></div>'+(p&&pakWhy(p)?'<div class="mut kpw">'+esc(pakWhy(p))+'</div>':'')}
+function kpMini(k){var s=k.saran||SARAN[k.kode],p=k.pak;if(k.nonpaper||(!s&&!p))return '';return (s?s.label:'')+(p?' · AK '+akNum(p):'')}
+function tagRow(k){var pc=pipeChip(k),kb=kpBar(k);return (kb?kb:((k.saran||SARAN[k.kode])?'<div class="idx">'+saranChip(k)+'</div>':''))+(k.waspada?'<div class="idx">'+wspChip(k)+'</div>':'')+((k.tags&&k.tags.length)?'<div class="tags">'+k.tags.map(function(g){return '<span class="tag">'+esc(g)+'</span>'}).join('')+'</div>':'')+idxRow(k)+((k.pak&&!kb)?'<div class="idx">'+pakChip(k)+(pakWhy(k.pak)?'<div class="mut" style="font-size:12px;margin:1px 0 0">'+esc(pakWhy(k.pak))+'</div>':'')+'</div>':'')+(pc?'<div class="idx">'+pc+'</div>':'')}
 function ixSc(k){var s=0;(k.indeks||[]).forEach(function(x){x.b.forEach(function(b){var v=/^Scopus Q1$/.test(b)?5:/^Scopus Q2$/.test(b)?4:/^WoS S[SC]CI$/.test(b)?4:/^Scopus Q3$/.test(b)?3:/^WoS ESCI$/.test(b)?2.5:/^Scopus Q4/.test(b)?2:/^Sinta [12]$/.test(b)?2:/^Sinta [3-6]$/.test(b)?1:/^(DOAJ|EconLit)$/.test(b)?0.5:0;if(v>s)s=v})});return s}
 function tierName(k){var s=ixSc(k);return s>=4?'Q1–Q2 / SSCI':s>=2.5?'Q3 / ESCI':s>=1?'Q4 / Sinta':s>0?'DOAJ / EconLit':'None'}
 function ixHas(k,re){return (k.indeks||[]).some(function(x){return x.b.some(function(b){return re.test(b)})})}
