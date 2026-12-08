@@ -207,7 +207,7 @@ nav a.on{background:var(--acc);color:var(--bg)}
 .gt b{position:absolute;top:0;bottom:0;width:2px;background:var(--fg)}
 #tabLewat .lead{margin:0 0 4px}
 #tabRiw h2{margin-top:24px;scroll-margin-top:64px}
-#alarm{position:sticky;top:56px;z-index:4;margin:0 0 14px;background:var(--crit);color:var(--crit-f);border-radius:6px;padding:9px 10px 10px;box-shadow:0 6px 18px rgba(217,48,37,.35)}
+#alarm{margin:0 0 14px;background:var(--crit);color:var(--crit-f);border-radius:6px;padding:9px 10px 10px;box-shadow:0 6px 18px rgba(217,48,37,.35)}
 #alarm .ah{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font:700 13px/1.2 var(--body);letter-spacing:.05em;text-transform:uppercase}
 #alarm .ah a{color:inherit;font-weight:700;text-transform:none;letter-spacing:0;white-space:nowrap}
 #alarm .ai{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;width:100%;font:inherit;color:inherit;background:rgba(255,255,255,.14);border:0;border-radius:4px;padding:6px 8px;margin-top:6px;text-align:left;cursor:pointer}
@@ -215,8 +215,12 @@ nav a.on{background:var(--acc);color:var(--bg)}
 #alarm .ai b small{display:block;font:700 10.5px/1.2 var(--body);letter-spacing:.04em}
 #alarm .ai span{font-weight:600;line-height:1.3;font-size:14.5px;overflow-wrap:anywhere}
 #alarm .ai span em{display:block;font-style:normal;font-weight:400;font-size:12.5px;opacity:.9}
-#alarm.mini .ai:not(:first-of-type){display:none}
-#alarm.mini{padding:6px 8px 7px}
+#alarmbar{position:fixed;left:0;right:0;z-index:6;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+#alarmbar>div{max-width:648px;margin:6px auto 0;pointer-events:auto;background:var(--crit);color:var(--crit-f);border-radius:6px;box-shadow:0 6px 18px rgba(217,48,37,.35)}
+#alarmbar button{display:flex;gap:9px;align-items:center;width:100%;font:inherit;color:inherit;background:none;border:0;padding:7px 10px;text-align:left;cursor:pointer}
+#alarmbar b{flex:none;font:700 19px/1 var(--disp);white-space:nowrap}
+#alarmbar span{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#alarmbar em{flex:none;font-style:normal;font-size:12px;font-weight:700;opacity:.9;white-space:nowrap}
 .kp{display:grid;grid-template-columns:minmax(0,1fr) 96px;margin:4px 0 6px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
 .kp .kv{padding:5px 8px;background:var(--c);color:var(--f);min-width:0}
 .kp .kv small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.8}
@@ -242,6 +246,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 </nav>
 <main>
 <div id="alarm" role="alert" hidden></div>
+<div id="alarmbar" hidden></div>
 <h1>Event Agenda &amp; Reminders</h1>
 <p class="mut" id="hariini" style="margin:2px 0 0"></p>
 <p class="note" id="pesan" hidden></p>
@@ -507,12 +512,13 @@ function alarmView(A){
  try{document.title=(n?'('+n+') ⚠ ':'')+'Event Agenda & Reminders'}catch(e){}
  favIcon(n);
  try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}}catch(e){}
- if(!n){el.hidden=true;el.innerHTML='';return}
- var nav=document.querySelector('nav');el.style.top='calc(env(safe-area-inset-top,0px) + '+((nav&&nav.offsetHeight)||52)+'px + 6px)';
+ if(!n){el.hidden=true;el.innerHTML='';$('alarmbar').innerHTML='';cekBar();return}
  var it=u.slice(0,4).map(function(x){var d=sisa(x.t.mulai);
   return '<button class="ai'+(d<=1?' h0':'')+'" type="button" data-al="'+esc(x.t.id)+'"><b>'+(d===0?'TODAY':d)+'<small>'+(d===0?'':d===1?'DAY LEFT':'DAYS LEFT')+'</small></b><span>'+esc(x.t.judul)+'<em>'+esc(x.k.singkat)+' · '+HRP[pd(x.t.mulai).getDay()]+' '+rentang(x.t)+'</em>'+(kpMini(x.k)?'<em><strong>'+esc(kpMini(x.k))+'</strong></em>':'')+'</span></button>'}).join('');
- el.innerHTML='<div class="ah"><span>⚠ '+n+(n===1?' step due':' steps due')+' within 3 days</span>'+(n>4?'<a href="#sekarang">+'+(n-4)+' more</a>':'')+'</div>'+it;el.hidden=false}
-window.addEventListener('scroll',function(){var a=document.getElementById('alarm');if(a&&!a.hidden)a.classList.toggle('mini',window.scrollY>160)},{passive:true});
+ el.innerHTML='<div class="ah"><span>⚠ '+n+(n===1?' step due':' steps due')+' within 3 days</span>'+(n>4?'<a href="#sekarang">+'+(n-4)+' more</a>':'')+'</div>'+it;el.hidden=false;
+ var f=u[0],fd=sisa(f.t.mulai);$('alarmbar').innerHTML='<div><button type="button" data-al="'+esc(f.t.id)+'"><b>⚠ '+(fd===0?'TODAY':fd===1?'1 DAY':fd+' DAYS')+'</b><span>'+esc(f.t.judul)+'</span>'+(n>1?'<em>+'+(n-1)+' more</em>':'')+'</button></div>';cekBar()}
+function cekBar(){var a=$('alarm'),b=$('alarmbar');if(!a||!b)return;if(a.hidden||!b.innerHTML){b.hidden=true;return}var nav=document.querySelector('nav'),nh=nav?nav.getBoundingClientRect().bottom:52;b.style.top=nh+'px';b.hidden=a.getBoundingClientRect().bottom>nh}
+window.addEventListener('scroll',cekBar,{passive:true});window.addEventListener('resize',cekBar);
 function favIcon(n){try{var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d');
  g.fillStyle=n?'#d93025':'#1f3864';g.beginPath();if(g.roundRect)g.roundRect(2,2,60,60,12);else g.rect(2,2,60,60);g.fill();
  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold '+(n>9?34:44)+'px Arial';g.fillText(n?String(n):'✓',32,35);
