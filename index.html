@@ -30,10 +30,10 @@ window.claude={use:function(){return Promise.resolve(db)}};
 <style>
 /* One-column schedule board for phones: coloured date blocks on the left read like a departures board, same colours as the Google Sheet */
 :root{--bg:#f3f5f9;--surface:#fff;--fg:#141c2e;--mut:#56607a;--line:#d7dce8;--acc:#1f3864;--soft:#e4e9f4;
---late:#c00000;--late-f:#fff;--crit:#d93025;--crit-f:#fff;--week:#ffd966;--week-f:#3d2e00;--two:#e7eaf1;--two-f:#3b445c;--month:#e7eaf1;--month-f:#3b445c;--far:#e7eaf1;--far-f:#3b445c;--done:#b7e1cd;--done-f:#0f4d2f;--now:#1f3864;--now-f:#fff;--tutup:#dadde6;--tutup-f:#555e75;
+--late:#c00000;--late-f:#fff;--crit:#d93025;--crit-f:#fff;--soon:#f57c00;--soon-f:#1f0f00;--week:#ffd54a;--week-f:#3d2e00;--two:#e7eaf1;--two-f:#3b445c;--month:#e7eaf1;--month-f:#3b445c;--far:#e7eaf1;--far-f:#3b445c;--done:#b7e1cd;--done-f:#0f4d2f;--now:#1f3864;--now-f:#fff;--tutup:#dadde6;--tutup-f:#555e75;
 --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Figtree",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#f2c53d;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#f2c53d;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--soon:#ff8f2e;--soon-f:#241000;--week:#ffd54a;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--soon:#ff8f2e;--soon-f:#241000;--week:#ffd54a;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -58,7 +58,7 @@ h3{font-size:20px;margin:22px 0 6px;scroll-margin-top:66px;color:var(--mut);lett
 p{margin:0 0 10px}
 .mut{color:var(--mut);font-size:14px}
 a{color:var(--acc)}
-.t-late{--c:var(--late);--f:var(--late-f)}.t-crit{--c:var(--crit);--f:var(--crit-f)}.t-week{--c:var(--week);--f:var(--week-f)}.t-two{--c:var(--two);--f:var(--two-f)}.t-month{--c:var(--month);--f:var(--month-f)}.t-far{--c:var(--far);--f:var(--far-f)}.t-done{--c:var(--done);--f:var(--done-f)}.t-now{--c:var(--now);--f:var(--now-f)}.t-tutup{--c:var(--tutup);--f:var(--tutup-f)}
+.t-late{--c:var(--late);--f:var(--late-f)}.t-crit{--c:var(--crit);--f:var(--crit-f)}.t-soon{--c:var(--soon);--f:var(--soon-f)}.t-week{--c:var(--week);--f:var(--week-f)}.t-two{--c:var(--two);--f:var(--two-f)}.t-month{--c:var(--month);--f:var(--month-f)}.t-far{--c:var(--far);--f:var(--far-f)}.t-done{--c:var(--done);--f:var(--done-f)}.t-now{--c:var(--now);--f:var(--now-f)}.t-tutup{--c:var(--tutup);--f:var(--tutup-f)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 0}
 .tile{background:var(--c);color:var(--f);padding:8px 6px;text-align:center;border-radius:4px}
 a.tile{display:block;text-decoration:none}
@@ -241,6 +241,21 @@ nav a.on{background:var(--acc);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){.row.h0,#alarm .ai.h0{animation:none}}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:360px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}.tile b{font-size:26px}}
+/* Skema warna 17 Des 2026: warna = sisa waktu saja; label lain netral; blok penuh = tenggat/acara, garis = persiapan/info */
+.row:not(.abu){border-left:0}
+.row.pr .dt{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 3px var(--c)}
+.row.pr.abu .dt{color:var(--mut);box-shadow:inset 0 0 0 2px var(--c)}
+.row:not(.abu){border-color:var(--c)}
+.jn{display:inline-block;font:700 10.5px/1.3 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:1px}
+.row.dl .jn{color:var(--fg)}
+.row.abu .ttl,.hero.abu .ttl{color:var(--mut)}
+.kp .kv{background:var(--soft);color:var(--fg)}
+.tag,.ix,.ix-top,.ix-mid,.ix-hi,.fee,.fee-free,.fee-apc,.fee-paid{color:var(--fg);background:transparent;border:1px solid var(--line)}
+.ix-top{border:1.5px solid var(--fg)}.ix-mid{border-color:var(--mut)}.ix-none,.fee-unknown{color:var(--mut)}
+.wsp-mid{color:var(--fg);border:1.5px solid var(--fg)}.wsp-hi{background:var(--fg);color:var(--bg)}
+.leg{display:grid;gap:5px;margin:14px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font-size:12.5px;color:var(--fg)}
+.leg div{display:flex;flex-wrap:wrap;gap:4px 14px}.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:14px;height:14px;border-radius:3px;background:var(--c);border:1px solid var(--mut)}.leg i.t-crit,.leg i.t-soon,.leg i.t-week{border-color:var(--c)}.leg i.ol{background:transparent;border:2.5px solid var(--mut)}.leg div+div i.t-far:not(.ol){background:var(--mut)}
 </style>
 
 <nav aria-label="Page sections">
@@ -314,11 +329,11 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <section id="v-panduan" hidden>
 <h2 id="panduan">Guide</h2>
 <div class="key" id="legenda" style="margin-bottom:10px"></div>
-<p style="font-size:14.5px"><b>Colours</b> (changed 17 Dec 2026): only steps from today to 7 days ahead are coloured, counted from the day you open the page: red for 0–3 days left, yellow for 4–7. Everything later, and everything already past, is grey. The large Next deadline card at the top skips events marked SKIP. The window moves by itself each day.</p>
+<p style="font-size:14.5px"><b>Colours</b> (changed 17 Dec 2026) mean one thing only: time left, counted from the day you open the page. <b>Red</b> = today or tomorrow, <b>orange</b> = 2–3 days, <b>yellow</b> = 4–7 days, <b>grey</b> = later, already past, or an event I advise you to SKIP. <b>Filled</b> date block = a real deadline or event; <b>outlined</b> = your own preparation step or a notice. Green appears only on a ticked Done box and the Done tile. Advice, fee, indexing and warning labels are neutral, so read their words and icons. The Next deadline card and the red banner leave out SKIP events; they stay in the list and in Google Calendar.</p>
 <p style="font-size:14.5px"><b>Advice</b> labels (added 8 Nov 2026) give my recommendation for each event, with the reason in the event card under "Should I go?": <b>&#9989; GO</b> = worth your time; <b>&#129300; MAYBE</b> = only under the stated condition; <b>&#10060; SKIP</b> = not worth it; <b>&#128452;&#65039; ARCHIVED</b> = you archived it. The advice weighs fit with your research (Islamic economics and finance, quantitative secondary data), indexing and credit points, cost and travel, warning signs, schedule clashes, and your workload as rector.</p>
-<p style="font-size:14.5px"><b>Submission fee</b> labels: green means free or no fee listed, orange means a fee applies in some cases, and "Not stated" means the call does not mention one, so check before submitting.</p>
-<p style="font-size:14.5px"><b>Indexing</b> labels (checked 5 Nov 2026): green = Scopus Q1–Q2, WoS SSCI/SCIE, Sinta 1–2, ABDC A/A*; orange = Scopus Q3–Q4, WoS ESCI, Sinta 3–6, DOAJ, EconLit; grey = not indexed or unconfirmed. Scopus quartiles follow SCImago SJR 2025, WoS follows the Clarivate Master Journal List, ABDC follows the 2022 list. One outlet can carry several labels; open an event to see each journal.</p>
-<p style="font-size:14.5px"><b>Warning</b> labels (added 6 Nov 2026) flag common signs of publication brokers or predatory journals: the journal or publisher is not named, submission goes to a personal Gmail/Hotmail or WhatsApp, indexing claims cannot be checked, "book your slot" wording, a commercial organiser, a new journal without ISSN or indexing, or promises not on the official site. Red <b>&#9940; HIGH RISK</b> = several strong signs, not recommended. Outlined <b>&#9888; CAUTION</b> = verify first; the publisher may still be legitimate. Open an event to see its reasons.</p><p style="font-size:14.5px"><b>PAK</b> labels (added 6 Nov 2026) say whether the output can be claimed as angka kredit for an Indonesian lecturer&#39;s academic rank, under Kepmendiktisaintek 39/M/KEP/2026: <b>&#9989; Claimable</b> and can meet syarat khusus; <b>&#128993; With conditions</b> (depends on indexing, publisher or SJR); <b>&#128313; Small credit</b> (presentation only, 5 points); <b>&#9940; Likely not credited</b> (journal outside Scopus/WoS, no ISSN, or unnamed); <b>&mdash; Not a scholarly output</b> (job, grant, fellowship, training). Each label shows an estimated figure (&asymp; points for a sole author); the event card splits it by author position: first + corresponding author 60%, co-author of 2 authors 40%, co-author of 3 authors 20%. Open an event for details.</p>
+<p style="font-size:14.5px"><b>Submission fee</b> labels say whether the call is free, charges in some cases, or always charges; "Not stated" means the call does not mention one, so check before submitting.</p>
+<p style="font-size:14.5px"><b>Indexing</b> labels (checked 5 Nov 2026): bold outline = Scopus Q1–Q2, WoS SSCI/SCIE, Sinta 1–2, ABDC A/A*; thin outline = Scopus Q3–Q4, WoS ESCI, Sinta 3–6, DOAJ, EconLit; faint = not indexed or unconfirmed. Scopus quartiles follow SCImago SJR 2025, WoS follows the Clarivate Master Journal List, ABDC follows the 2022 list. One outlet can carry several labels; open an event to see each journal.</p>
+<p style="font-size:14.5px"><b>Warning</b> labels (added 6 Nov 2026) flag common signs of publication brokers or predatory journals: the journal or publisher is not named, submission goes to a personal Gmail/Hotmail or WhatsApp, indexing claims cannot be checked, "book your slot" wording, a commercial organiser, a new journal without ISSN or indexing, or promises not on the official site. Solid <b>&#9940; HIGH RISK</b> = several strong signs, not recommended. Outlined <b>&#9888; CAUTION</b> = verify first; the publisher may still be legitimate. Open an event to see its reasons.</p><p style="font-size:14.5px"><b>PAK</b> labels (added 6 Nov 2026) say whether the output can be claimed as angka kredit for an Indonesian lecturer&#39;s academic rank, under Kepmendiktisaintek 39/M/KEP/2026: <b>&#9989; Claimable</b> and can meet syarat khusus; <b>&#128993; With conditions</b> (depends on indexing, publisher or SJR); <b>&#128313; Small credit</b> (presentation only, 5 points); <b>&#9940; Likely not credited</b> (journal outside Scopus/WoS, no ISSN, or unnamed); <b>&mdash; Not a scholarly output</b> (job, grant, fellowship, training). Each label shows an estimated figure (&asymp; points for a sole author); the event card splits it by author position: first + corresponding author 60%, co-author of 2 authors 40%, co-author of 3 authors 20%. Open an event for details.</p>
 <p style="font-size:14.5px"><b>Next 7 days</b> (changed 17 Dec 2026, replaces the Monday-to-Friday week) lists every open step from today to 7 days ahead, day by day, including events that are still running and the Not a paper items. Opened on the 17th it covers the 17th to the 24th; opened on the 23rd, the 23rd to the 30th. Days with nothing scheduled are left out. In Upcoming, the list and each day are headings you can fold: tap the ▸ heading to hide or show what is under it. The Dashboard shows a one-line summary per day; Upcoming shows the full rows with Done boxes.</p>
 <p style="font-size:14.5px"><b>Events</b> has two views: By event (one card per event, with every detail) and By date (every upcoming step, month by month). Switch with the two buttons at the top. <b>Index filter</b> (Events, By type): show only events whose outlet is Scopus Q1–Q2, any Scopus, Web of Science, or Sinta. Sort by index puts the strongest outlets first. Claims by organisers or posters do not count as indexed.</p>
 <p style="font-size:14.5px"><b>My submission</b> in each event card records your own manuscript for that event. Pick a status and its date, add the manuscript title, journal and manuscript ID, and a revision due date when you get one; tap Save. Each status change is logged with its date, and the status shows as a label on the event. This data stays on this page.</p>
@@ -350,15 +365,20 @@ var today=iso(new Date());
 function sisa(s){return num(s)-num(today)}
 function hari(n){return n+(n===1?' day':' days')}
 function mingguIni(t){return !!t&&t.akhir>=today&&sisa(t.mulai)<=7}
-function abu(t,k){return (k&&k.tutup)||!mingguIni(t)?' abu':''}
+function abu(t,k){return (k&&(k.tutup||skip(k)))||!mingguIni(t)?' abu':''}
 function tone(t,k){
  if(k.tutup)return 'tutup';
- if(!mingguIni(t))return 'far';
+ if(!mingguIni(t)||(skip(k)&&!S[t.id]))return 'far';
  if(S[t.id])return 'done';
  if(t.akhir<today)return 'late';
  if(t.mulai<=today&&t.akhir>t.mulai)return 'now';
  var d=sisa(t.mulai);
- return d<=3?'crit':'week'}
+ return d<=1?'crit':d<=3?'soon':'week'}
+function skip(k){return ((k.saran||SARAN[k.kode]||{}).level)==='lewati'}
+var JN={deadline:'Deadline',acara:'Event',persiapan:'Prepare',info:'Info'};
+function jn(t){return '<span class="jn">'+(JN[t.jenis]||'Info')+'</span>'}
+var LEG=[['crit','Today / tomorrow'],['soon','2–3 days'],['week','4–7 days'],['far','Later, past, or SKIP']];
+function legenda(){return '<div class="leg"><div>'+LEG.map(function(c){return '<span><i class="t-'+c[0]+'"></i>'+c[1]+'</span>'}).join('')+'</div><div><span><i class="t-far"></i>Filled = deadline or event</span><span><i class="t-far ol"></i>Outline = preparation or info</span></div></div>'}
 function label(t,k){
  if(S[t.id])return 'Done';
  if(k.tutup)return 'Closed';
@@ -378,8 +398,8 @@ function tutupLb(){$('lb').hidden=true;$('lbbar').hidden=true;$('lbisi').innerHT
 function semua(){var r=[];K.forEach(function(k){(k.tahap||[]).forEach(function(t){r.push({t:t,k:k})})});r.sort(function(a,b){return a.t.mulai<b.t.mulai?-1:a.t.mulai>b.t.mulai?1:0});return r}
 function baris(x,c){var t=x.t,k=x.k,tn=tone(t,k),a=pd(t.mulai),dn=!!S[t.id];
  var dd=t.mulai===t.akhir?a.getDate():a.getDate()+'+';
- var dz=sisa(t.mulai),ug=tn==='crit'?' urg'+(dz<=1?' h0':''):'';
- return '<article class="row t-'+tn+ug+abu(t,k)+(t.jenis==='deadline'?' dl':'')+(dn?' isdone':'')+'"><div class="dt"><b>'+dd+'</b><span>'+BLN[a.getMonth()]+'<br>'+HR[a.getDay()]+'</span></div><div class="bd"><details data-o="'+esc(t.id)+'"'+(open[t.id]?' open':'')+'><summary><div class="ttl">'+esc(t.judul)+'</div>'+tagRow(k)+'<div class="meta"><span class="pill">'+esc(label(t,k))+'</span><span>'+esc(k.singkat)+'</span>'+(t.jenis==='deadline'?feeTag(k):'')+noteChip(k)+'</div>'+notePrev(k)+(c===true?kalRow(t,k):'')+'</summary><p class="kerja">'+linkify(t.kerja)+(t.mulai!==t.akhir?' <span class="mut">('+rentang(t)+')</span>':'')+'</p><p class="kerja">'+srcLink(k)+lihatBtn(k)+'</p>'+(c===true?'':kalRow(t,k))+noteBox(k)+'</details></div><div class="side"><button class="tick" type="button" data-id="'+esc(t.id)+'" aria-pressed="'+dn+'" aria-label="Mark done: '+esc(t.judul)+'"><i>'+(dn?'✓':'')+'</i>Done</button><button class="arc" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'"><i></i>Archive</button></div></article>'}
+ var dz=sisa(t.mulai),ug=(tn==='crit'&&t.jenis==='deadline'?' h0':'')+(t.jenis==='deadline'||t.jenis==='acara'?'':' pr');
+ return '<article class="row t-'+tn+ug+abu(t,k)+(t.jenis==='deadline'?' dl':'')+(dn?' isdone':'')+'"><div class="dt"><b>'+dd+'</b><span>'+BLN[a.getMonth()]+'<br>'+HR[a.getDay()]+'</span></div><div class="bd"><details data-o="'+esc(t.id)+'"'+(open[t.id]?' open':'')+'><summary>'+jn(t)+'<div class="ttl">'+esc(t.judul)+'</div>'+tagRow(k)+'<div class="meta"><span class="pill">'+esc(label(t,k))+'</span><span>'+esc(k.singkat)+'</span>'+(t.jenis==='deadline'?feeTag(k):'')+noteChip(k)+'</div>'+notePrev(k)+(c===true?kalRow(t,k):'')+'</summary><p class="kerja">'+linkify(t.kerja)+(t.mulai!==t.akhir?' <span class="mut">('+rentang(t)+')</span>':'')+'</p><p class="kerja">'+srcLink(k)+lihatBtn(k)+'</p>'+(c===true?'':kalRow(t,k))+noteBox(k)+'</details></div><div class="side"><button class="tick" type="button" data-id="'+esc(t.id)+'" aria-pressed="'+dn+'" aria-label="Mark done: '+esc(t.judul)+'"><i>'+(dn?'✓':'')+'</i>Done</button><button class="arc" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'"><i></i>Archive</button></div></article>'}
 function jenisKeg(k){var s=(k.kategori||'').toLowerCase();
  if(s.indexOf('conference')>=0)return 'Conference';
  if(s.indexOf('workshop')>=0||s.indexOf('symposium')>=0)return 'Workshop';
@@ -441,6 +461,7 @@ function render(){
  if(lewat.length)h+='<p class="note"><a href="#lewat"><b>'+lewat.length+(lewat.length===1?' step is':' steps are')+' overdue and not done.</b> See Past in History</a></p>';
  var blm=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup&&x.t.akhir>=today}),t7=blm.filter(function(x){return sisa(x.t.mulai)<=7}),t30=blm.filter(function(x){var z=sisa(x.t.mulai);return z>7&&z<=30});
  var pm=pekanMon();
+ h+=legenda();
  h+=lipat('pekan-ini','h3',pekanJudul()+' <span class="cnt">· '+rentang({mulai:today,akhir:iso(new Date(pm.getFullYear(),pm.getMonth(),pm.getDate()+7))})+'</span>',pekanFull(pm),true,'l1','pekan');
  var diPekan={};pekanData(pm).L.forEach(function(x){diPekan[x.t.id]=1});t7=t7.filter(function(x){return !diPekan[x.t.id]});t30=t30.filter(function(x){return !diPekan[x.t.id]});
  if(t7.length)h+='<h3>Other steps within 7 days</h3><div class="rows">'+t7.map(baris).join('')+'</div>';
@@ -478,7 +499,7 @@ function render(){
  var ks=K.filter(ixLolos).map(function(k){var pend=(k.tahap||[]).filter(function(t){return !S[t.id]}),nxt=pend.filter(function(t){return t.akhir>=today})[0]||pend[0];return{k:k,nxt:nxt,done:(k.tahap||[]).length-pend.length}});
  ks.sort(function(a,b){if(a.k.tutup!==b.k.tutup)return a.k.tutup?1:-1;if(ixSort){var di=ixSc(b.k)-ixSc(a.k);if(di)return di}var x=a.nxt?a.nxt.mulai:'9',y=b.nxt?b.nxt.mulai:'9';return x<y?-1:x>y?1:0});
  $('kartu').innerHTML=ks.map(kartu).join('');
- $('legenda').innerHTML=[['crit','0–3 days left'],['week','4–7 days left'],['now','Ongoing'],['done','Done, within 7 days'],['far','Everything else']].map(function(c){return '<span class="pill t-'+c[0]+'">'+c[1]+'</span>'}).join('')}
+ $('legenda').innerHTML=legenda()}
 function kartu(o){var k=o.k,n=o.nxt,oid='k-'+k.kode;
   var f=function(l,v){return v&&v!=='—'?'<div><dt>'+l+'</dt><dd>'+linkify(v)+'</dd></div>':''};
   return '<details class="keg'+abu(n,k)+'" data-o="'+oid+'"'+(open[oid]?' open':'')+'><summary><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta"><span class="fit">Fit: '+esc(k.cocok)+'</span>'+feeTag(k)+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+'<span>'+o.done+'/'+k.tahap.length+' steps</span><button class="arc2" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'">Archive</button>'+noteChip(k)+'</div>'+notePrev(k)+'</summary><dl><div>'+noteBox(k)+'</div><div><dt>My submission</dt><dd>'+pipeForm(k)+'</dd></div><div><dt>Original announcement</dt><dd>'+shots(k)+'</dd></div><div><dt>Official source</dt><dd>'+srcLink(k)+'</dd></div>'+f('Submission fee & costs',k.biaya)+f('Event',k.nama)+f('Organiser',k.penyelenggara)+f('Dates',k.tanggal)+f('Venue',k.tempat)+f('Mode',k.moda)+f('What to do',k.todo)+f('Requirements',k.syarat)+f('Outcome',k.output)+idxDet(k)+f('Link',k.link)+f('Contact',k.kontak)+f('Notes',k.catatan)+'<div><dt>Steps</dt><dd><ul class="steps">'+k.tahap.map(function(t){return '<li class="t-'+tone(t,k)+'"><span class="pill">'+rentang(t)+'</span><span>'+esc(t.judul)+'</span></li>'}).join('')+'</ul></dd></div>'+f('Source',k.sumber)+'</dl></details>'}
@@ -513,7 +534,7 @@ function simpanNote(kode,lbl){clearTimeout(ntT[kode]);if(!dbRef){if(lbl)lbl.text
 document.addEventListener('input',function(e){if(!e.target.classList||!e.target.classList.contains('ntx'))return;var kd=e.target.getAttribute('data-nt'),lb=e.target.parentNode.parentNode.querySelector('.nts');N[kd]=e.target.value;if(lb)lb.textContent='Saving…';clearTimeout(ntT[kd]);ntT[kd]=setTimeout(function(){simpanNote(kd,lb)},700)});
 document.addEventListener('focusout',function(e){if(!e.target.classList||!e.target.classList.contains('ntx'))return;var kd=e.target.getAttribute('data-nt');if(ntT[kd])simpanNote(kd,null);setTimeout(function(){var a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('ntx'))){rp=false;render()}},150)});
 function alarmView(A){
- var u=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup&&x.t.akhir>=today&&x.t.mulai>=today&&sisa(x.t.mulai)<=3}),n=u.length,el=$('alarm');
+ var u=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup&&x.t.akhir>=today&&x.t.mulai>=today&&sisa(x.t.mulai)<=3&&!skip(x.k)}),n=u.length,el=$('alarm');
  try{document.title=(n?'('+n+') ⚠ ':'')+'Event Agenda & Reminders'}catch(e){}
  favIcon(n);
  try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}}catch(e){}
