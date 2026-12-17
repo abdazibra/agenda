@@ -232,6 +232,8 @@ nav a.on{background:var(--acc);color:var(--bg)}
 .kp .ka span{font-size:11px;line-height:1.2;color:var(--mut)}
 .kpw{font-size:12px;margin:-2px 0 4px}
 .row.urg{border:2px solid var(--crit)}
+/* Hanya minggu berjalan (Senin-Minggu) yang berwarna; selain itu abu-abu (17 Des 2026) */
+.row.abu,.hero.abu,.tcard.abu,.keg.abu>summary{filter:grayscale(1)}
 .row.h0,#alarm .ai.h0{animation:denyut 1.6s ease-in-out infinite}
 @keyframes denyut{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.6)}50%{box-shadow:0 0 0 7px rgba(217,48,37,0)}}
 #alarm .ai.h0{animation-name:denyut2}
@@ -288,7 +290,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <section id="v-peta" hidden>
 <h2 id="peta">12-month map</h2>
 <div class="months" id="bulan"></div>
-<div class="key"><span><i class="dot t-crit" style="display:block"></i>deadline</span><span><i class="dot acara t-month" style="display:block"></i>event</span><span>colour = time left</span></div>
+<div class="key"><span><i class="dot t-crit" style="display:block"></i>deadline</span><span><i class="dot acara t-month" style="display:block"></i>event</span><span>coloured = this week, grey = any other week</span></div>
 <div id="padat" style="margin-top:12px"></div>
 
 </section>
@@ -312,6 +314,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <section id="v-panduan" hidden>
 <h2 id="panduan">Guide</h2>
 <div class="key" id="legenda" style="margin-bottom:10px"></div>
+<p style="font-size:14.5px"><b>Colours</b> (changed 17 Dec 2026): only steps in the current week (Monday to Sunday) are coloured; every other week, past or future, is grey. On Saturday and Sunday the coming week is coloured too. The red banner at the top still shows anything due within 3 days, even when it falls in next week.</p>
 <p style="font-size:14.5px"><b>Advice</b> labels (added 8 Nov 2026) give my recommendation for each event, with the reason in the event card under "Should I go?": <b>&#9989; GO</b> = worth your time; <b>&#129300; MAYBE</b> = only under the stated condition; <b>&#10060; SKIP</b> = not worth it; <b>&#128452;&#65039; ARCHIVED</b> = you archived it. The advice weighs fit with your research (Islamic economics and finance, quantitative secondary data), indexing and credit points, cost and travel, warning signs, schedule clashes, and your workload as rector.</p>
 <p style="font-size:14.5px"><b>Submission fee</b> labels: green means free or no fee listed, orange means a fee applies in some cases, and "Not stated" means the call does not mention one, so check before submitting.</p>
 <p style="font-size:14.5px"><b>Indexing</b> labels (checked 5 Nov 2026): green = Scopus Q1–Q2, WoS SSCI/SCIE, Sinta 1–2, ABDC A/A*; orange = Scopus Q3–Q4, WoS ESCI, Sinta 3–6, DOAJ, EconLit; grey = not indexed or unconfirmed. Scopus quartiles follow SCImago SJR 2025, WoS follows the Clarivate Master Journal List, ABDC follows the 2022 list. One outlet can carry several labels; open an event to see each journal.</p>
@@ -346,13 +349,16 @@ function num(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5}
 var today=iso(new Date());
 function sisa(s){return num(s)-num(today)}
 function hari(n){return n+(n===1?' day':' days')}
+function mingguIni(t){if(!t)return false;var m=pekanMon(),a=iso(m),z=iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+6));if(a>today)a=today;return t.mulai<=z&&t.akhir>=a}
+function abu(t,k){return (k&&k.tutup)||!mingguIni(t)?' abu':''}
 function tone(t,k){
- if(S[t.id])return 'done';
  if(k.tutup)return 'tutup';
+ if(!mingguIni(t))return 'far';
+ if(S[t.id])return 'done';
  if(t.akhir<today)return 'late';
  if(t.mulai<=today&&t.akhir>t.mulai)return 'now';
  var d=sisa(t.mulai);
- return d<=3?'crit':d<=7?'week':d<=14?'two':d<=30?'month':'far'}
+ return d<=3?'crit':'week'}
 function label(t,k){
  if(S[t.id])return 'Done';
  if(k.tutup)return 'Closed';
@@ -373,7 +379,7 @@ function semua(){var r=[];K.forEach(function(k){(k.tahap||[]).forEach(function(t
 function baris(x,c){var t=x.t,k=x.k,tn=tone(t,k),a=pd(t.mulai),dn=!!S[t.id];
  var dd=t.mulai===t.akhir?a.getDate():a.getDate()+'+';
  var dz=sisa(t.mulai),ug=tn==='crit'?' urg'+(dz<=1?' h0':''):'';
- return '<article class="row t-'+tn+ug+(t.jenis==='deadline'?' dl':'')+(dn?' isdone':'')+'"><div class="dt"><b>'+dd+'</b><span>'+BLN[a.getMonth()]+'<br>'+HR[a.getDay()]+'</span></div><div class="bd"><details data-o="'+esc(t.id)+'"'+(open[t.id]?' open':'')+'><summary><div class="ttl">'+esc(t.judul)+'</div>'+tagRow(k)+'<div class="meta"><span class="pill">'+esc(label(t,k))+'</span><span>'+esc(k.singkat)+'</span>'+(t.jenis==='deadline'?feeTag(k):'')+noteChip(k)+'</div>'+notePrev(k)+(c===true?kalRow(t,k):'')+'</summary><p class="kerja">'+linkify(t.kerja)+(t.mulai!==t.akhir?' <span class="mut">('+rentang(t)+')</span>':'')+'</p><p class="kerja">'+srcLink(k)+lihatBtn(k)+'</p>'+(c===true?'':kalRow(t,k))+noteBox(k)+'</details></div><div class="side"><button class="tick" type="button" data-id="'+esc(t.id)+'" aria-pressed="'+dn+'" aria-label="Mark done: '+esc(t.judul)+'"><i>'+(dn?'✓':'')+'</i>Done</button><button class="arc" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'"><i></i>Archive</button></div></article>'}
+ return '<article class="row t-'+tn+ug+abu(t,k)+(t.jenis==='deadline'?' dl':'')+(dn?' isdone':'')+'"><div class="dt"><b>'+dd+'</b><span>'+BLN[a.getMonth()]+'<br>'+HR[a.getDay()]+'</span></div><div class="bd"><details data-o="'+esc(t.id)+'"'+(open[t.id]?' open':'')+'><summary><div class="ttl">'+esc(t.judul)+'</div>'+tagRow(k)+'<div class="meta"><span class="pill">'+esc(label(t,k))+'</span><span>'+esc(k.singkat)+'</span>'+(t.jenis==='deadline'?feeTag(k):'')+noteChip(k)+'</div>'+notePrev(k)+(c===true?kalRow(t,k):'')+'</summary><p class="kerja">'+linkify(t.kerja)+(t.mulai!==t.akhir?' <span class="mut">('+rentang(t)+')</span>':'')+'</p><p class="kerja">'+srcLink(k)+lihatBtn(k)+'</p>'+(c===true?'':kalRow(t,k))+noteBox(k)+'</details></div><div class="side"><button class="tick" type="button" data-id="'+esc(t.id)+'" aria-pressed="'+dn+'" aria-label="Mark done: '+esc(t.judul)+'"><i>'+(dn?'✓':'')+'</i>Done</button><button class="arc" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'"><i></i>Archive</button></div></article>'}
 function jenisKeg(k){var s=(k.kategori||'').toLowerCase();
  if(s.indexOf('conference')>=0)return 'Conference';
  if(s.indexOf('workshop')>=0||s.indexOf('symposium')>=0)return 'Workshop';
@@ -403,7 +409,7 @@ function dash(A,lewat,m7,m30,sls,nx,aktif){
  var d=pd(today),tutup=A.filter(function(x){return x.k.tutup&&!S[x.t.id]}),jauh=aktif.length-lewat.length-m7.length-m30.length,tot=A.length,buka=K.filter(function(k){return !k.tutup});
  var seg=[['late','Overdue',lewat.length],['week','≤ 7 days',m7.length],['month','8–30 days',m30.length],['far','> 30 days',jauh],['done','Done',sls.length],['tutup','Closed',tutup.length]];
  var h='<div class="stats"><span><b>'+K.length+'</b> events</span><span><b>'+buka.length+'</b> open</span><span><b>'+tot+'</b> steps</span><span><b>'+Math.round(sls.length/tot*100)+'%</b> done</span></div>';
- if(nx){var s=sisa(nx.t.mulai);h+='<div class="hero t-'+tone(nx.t,nx.k)+'"><div class="num"><b>'+s+'</b><span>'+(s===0?'TODAY':(s===1?'DAY LEFT':'DAYS LEFT'))+'</span></div><div class="txt"><details data-o="h-'+esc(nx.t.id)+'"'+(open['h-'+nx.t.id]?' open':'')+'><summary><div class="lbl">Next deadline · '+rentang(nx.t)+'</div><div class="ttl">'+esc(nx.t.judul)+'</div>'+tagRow(nx.k)+'<div class="meta"><span>'+esc(nx.k.singkat)+'</span>'+feeTag(nx.k)+noteChip(nx.k)+'</div>'+notePrev(nx.k)+'</summary><p class="kerja">'+linkify(nx.t.kerja)+'</p><p class="kerja">'+srcLink(nx.k)+lihatBtn(nx.k)+'</p>'+kalRow(nx.t,nx.k)+noteBox(nx.k)+'</details></div>'+sisi(nx.t,nx.k)+'</div>'}
+ if(nx){var s=sisa(nx.t.mulai);h+='<div class="hero t-'+tone(nx.t,nx.k)+abu(nx.t,nx.k)+'"><div class="num"><b>'+s+'</b><span>'+(s===0?'TODAY':(s===1?'DAY LEFT':'DAYS LEFT'))+'</span></div><div class="txt"><details data-o="h-'+esc(nx.t.id)+'"'+(open['h-'+nx.t.id]?' open':'')+'><summary><div class="lbl">Next deadline · '+rentang(nx.t)+'</div><div class="ttl">'+esc(nx.t.judul)+'</div>'+tagRow(nx.k)+'<div class="meta"><span>'+esc(nx.k.singkat)+'</span>'+feeTag(nx.k)+noteChip(nx.k)+'</div>'+notePrev(nx.k)+'</summary><p class="kerja">'+linkify(nx.t.kerja)+'</p><p class="kerja">'+srcLink(nx.k)+lihatBtn(nx.k)+'</p>'+kalRow(nx.t,nx.k)+noteBox(nx.k)+'</details></div>'+sisi(nx.t,nx.k)+'</div>'}
  h+=pekanRingkas();
  h+='<h2 id="dashboard">All steps by urgency</h2><div class="stack" role="img" aria-label="'+seg.map(function(c){return c[1]+' '+c[2]}).join(', ')+'">'+seg.filter(function(c){return c[2]}).map(function(c){return '<i class="t-'+c[0]+'" style="flex:'+c[2]+' 1 0" title="'+c[1]+': '+c[2]+'"></i>'}).join('')+'</div><div class="key" style="margin:0">'+seg.map(function(c){return '<span><span class="pill t-'+c[0]+'">'+c[2]+'</span>'+c[1]+'</span>'}).join('')+'</div>';
  var y=d.getFullYear(),m=d.getMonth(),bl=[],mx=1;
@@ -427,9 +433,9 @@ function render(){
  arsipView();peluangView();if(!K.length){return}
  var A=semua(),aktif=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup});
  var lewat=aktif.filter(function(x){return x.t.akhir<today}),m7=aktif.filter(function(x){var s=sisa(x.t.mulai);return x.t.akhir>=today&&s<=7}),m30=aktif.filter(function(x){var s=sisa(x.t.mulai);return x.t.akhir>=today&&s>7&&s<=30}),sls=A.filter(function(x){return S[x.t.id]});
- $('ringkas').innerHTML='<div class="tiles"><a class="tile t-late" href="#lewat"><b>'+lewat.length+'</b><span>Overdue</span></a><div class="tile t-week"><b>'+m7.length+'</b><span>≤ 7 days</span></div><div class="tile t-month"><b>'+m30.length+'</b><span>8–30 days</span></div><a class="tile t-done" href="#done"><b>'+sls.length+'</b><span>Done</span></a></div>';
+ $('ringkas').innerHTML='<div class="tiles"><a class="tile t-far" href="#lewat"><b>'+lewat.length+'</b><span>Overdue</span></a><div class="tile t-week"><b>'+m7.length+'</b><span>≤ 7 days</span></div><div class="tile t-month"><b>'+m30.length+'</b><span>8–30 days</span></div><a class="tile t-done" href="#done"><b>'+sls.length+'</b><span>Done</span></a></div>';
  var nx=aktif.filter(function(x){return x.t.jenis==='deadline'&&x.t.akhir>=today})[0],h='';
- if(nx){var s=sisa(nx.t.mulai);h+='<div class="hero t-'+tone(nx.t,nx.k)+'"><div class="num"><b>'+s+'</b><span>'+(s===0?'TODAY':(s===1?'DAY LEFT':'DAYS LEFT'))+'</span></div><div class="txt"><details data-o="h-'+esc(nx.t.id)+'"'+(open['h-'+nx.t.id]?' open':'')+'><summary><div class="lbl">Next deadline · '+rentang(nx.t)+'</div><div class="ttl">'+esc(nx.t.judul)+'</div>'+tagRow(nx.k)+'<div class="meta"><span>'+esc(nx.k.singkat)+'</span>'+feeTag(nx.k)+noteChip(nx.k)+'</div>'+notePrev(nx.k)+'</summary><p class="kerja">'+linkify(nx.t.kerja)+'</p><p class="kerja">'+srcLink(nx.k)+lihatBtn(nx.k)+'</p>'+kalRow(nx.t,nx.k)+noteBox(nx.k)+'</details></div>'+sisi(nx.t,nx.k)+'</div>'}
+ if(nx){var s=sisa(nx.t.mulai);h+='<div class="hero t-'+tone(nx.t,nx.k)+abu(nx.t,nx.k)+'"><div class="num"><b>'+s+'</b><span>'+(s===0?'TODAY':(s===1?'DAY LEFT':'DAYS LEFT'))+'</span></div><div class="txt"><details data-o="h-'+esc(nx.t.id)+'"'+(open['h-'+nx.t.id]?' open':'')+'><summary><div class="lbl">Next deadline · '+rentang(nx.t)+'</div><div class="ttl">'+esc(nx.t.judul)+'</div>'+tagRow(nx.k)+'<div class="meta"><span>'+esc(nx.k.singkat)+'</span>'+feeTag(nx.k)+noteChip(nx.k)+'</div>'+notePrev(nx.k)+'</summary><p class="kerja">'+linkify(nx.t.kerja)+'</p><p class="kerja">'+srcLink(nx.k)+lihatBtn(nx.k)+'</p>'+kalRow(nx.t,nx.k)+noteBox(nx.k)+'</details></div>'+sisi(nx.t,nx.k)+'</div>'}
  var ck=K.filter(function(k){return k.kode==='ICONZ'})[0];
  if(ck&&ck.catatan&&nx&&nx.k.kode==='ICONZ')h+='<p class="note">'+esc(ck.catatan)+'</p>';
  if(lewat.length)h+='<p class="note"><a href="#lewat"><b>'+lewat.length+(lewat.length===1?' step is':' steps are')+' overdue and not done.</b> See Past in History</a></p>';
@@ -473,10 +479,10 @@ function render(){
  var ks=K.filter(ixLolos).map(function(k){var pend=(k.tahap||[]).filter(function(t){return !S[t.id]}),nxt=pend.filter(function(t){return t.akhir>=today})[0]||pend[0];return{k:k,nxt:nxt,done:(k.tahap||[]).length-pend.length}});
  ks.sort(function(a,b){if(a.k.tutup!==b.k.tutup)return a.k.tutup?1:-1;if(ixSort){var di=ixSc(b.k)-ixSc(a.k);if(di)return di}var x=a.nxt?a.nxt.mulai:'9',y=b.nxt?b.nxt.mulai:'9';return x<y?-1:x>y?1:0});
  $('kartu').innerHTML=ks.map(kartu).join('');
- $('legenda').innerHTML=[['late','Overdue'],['crit','0–3 days'],['week','4–7 days'],['two','8–14 days'],['month','15–30 days'],['far','> 30 days'],['now','Ongoing'],['done','Done'],['tutup','Closed']].map(function(c){return '<span class="pill t-'+c[0]+'">'+c[1]+'</span>'}).join('')}
+ $('legenda').innerHTML=[['crit','This week: 0–3 days left'],['week','This week: 4+ days left'],['now','This week: ongoing'],['late','This week: overdue'],['done','This week: done'],['far','Any other week']].map(function(c){return '<span class="pill t-'+c[0]+'">'+c[1]+'</span>'}).join('')}
 function kartu(o){var k=o.k,n=o.nxt,oid='k-'+k.kode;
   var f=function(l,v){return v&&v!=='—'?'<div><dt>'+l+'</dt><dd>'+linkify(v)+'</dd></div>':''};
-  return '<details class="keg" data-o="'+oid+'"'+(open[oid]?' open':'')+'><summary><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta"><span class="fit">Fit: '+esc(k.cocok)+'</span>'+feeTag(k)+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+'<span>'+o.done+'/'+k.tahap.length+' steps</span><button class="arc2" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'">Archive</button>'+noteChip(k)+'</div>'+notePrev(k)+'</summary><dl><div>'+noteBox(k)+'</div><div><dt>My submission</dt><dd>'+pipeForm(k)+'</dd></div><div><dt>Original announcement</dt><dd>'+shots(k)+'</dd></div><div><dt>Official source</dt><dd>'+srcLink(k)+'</dd></div>'+f('Submission fee & costs',k.biaya)+f('Event',k.nama)+f('Organiser',k.penyelenggara)+f('Dates',k.tanggal)+f('Venue',k.tempat)+f('Mode',k.moda)+f('What to do',k.todo)+f('Requirements',k.syarat)+f('Outcome',k.output)+idxDet(k)+f('Link',k.link)+f('Contact',k.kontak)+f('Notes',k.catatan)+'<div><dt>Steps</dt><dd><ul class="steps">'+k.tahap.map(function(t){return '<li class="t-'+tone(t,k)+'"><span class="pill">'+rentang(t)+'</span><span>'+esc(t.judul)+'</span></li>'}).join('')+'</ul></dd></div>'+f('Source',k.sumber)+'</dl></details>'}
+  return '<details class="keg'+abu(n,k)+'" data-o="'+oid+'"'+(open[oid]?' open':'')+'><summary><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta"><span class="fit">Fit: '+esc(k.cocok)+'</span>'+feeTag(k)+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+'<span>'+o.done+'/'+k.tahap.length+' steps</span><button class="arc2" type="button" data-arsip="'+esc(k.kode)+'" aria-label="Archive event: '+esc(k.singkat)+'">Archive</button>'+noteChip(k)+'</div>'+notePrev(k)+'</summary><dl><div>'+noteBox(k)+'</div><div><dt>My submission</dt><dd>'+pipeForm(k)+'</dd></div><div><dt>Original announcement</dt><dd>'+shots(k)+'</dd></div><div><dt>Official source</dt><dd>'+srcLink(k)+'</dd></div>'+f('Submission fee & costs',k.biaya)+f('Event',k.nama)+f('Organiser',k.penyelenggara)+f('Dates',k.tanggal)+f('Venue',k.tempat)+f('Mode',k.moda)+f('What to do',k.todo)+f('Requirements',k.syarat)+f('Outcome',k.output)+idxDet(k)+f('Link',k.link)+f('Contact',k.kontak)+f('Notes',k.catatan)+'<div><dt>Steps</dt><dd><ul class="steps">'+k.tahap.map(function(t){return '<li class="t-'+tone(t,k)+'"><span class="pill">'+rentang(t)+'</span><span>'+esc(t.judul)+'</span></li>'}).join('')+'</ul></dd></div>'+f('Source',k.sumber)+'</dl></details>'}
 document.addEventListener('toggle',function(e){var o=e.target.getAttribute&&e.target.getAttribute('data-o');if(o){if(e.target.open)open[o]=1;else delete open[o]}var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(c){if(e.target.open)delete open['tutup-'+c];else open['tutup-'+c]=1}},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('lb').hidden)tutupLb()});
 document.addEventListener('click',function(e){
@@ -607,7 +613,7 @@ document.addEventListener('focusout',function(e){if(!e.target.classList||!e.targ
 function tipeView(){$('ixtipe').innerHTML=ixBar(true);var pakai=TAG.filter(function(g){return K.some(function(k){return (k.tags||[]).indexOf(g)>=0})});
  $('tipesaring').innerHTML=[['semua','All']].concat(pakai.map(function(g){return [g,g]})).map(function(c){return '<button class="chip" type="button" data-tf="'+esc(c[0])+'" aria-pressed="'+(tipeF===c[0])+'">'+esc(c[1])+'</button>'}).join('');
  $('isitipe').innerHTML=pakai.filter(function(g){return tipeF==='semua'||tipeF===g}).map(function(g){var ev=K.filter(function(k){return (k.tags||[]).indexOf(g)>=0&&ixLolos(k)}).map(function(k){var pend=(k.tahap||[]).filter(function(t){return !S[t.id]}),n=pend.filter(function(t){return t.akhir>=today})[0]||pend[0];return {k:k,n:n}});ev.sort(function(a,b){if(a.k.tutup!==b.k.tutup)return a.k.tutup?1:-1;if(ixSort){var di=ixSc(b.k)-ixSc(a.k);if(di)return di}var p=a.n?a.n.mulai:'9',q=b.n?b.n.mulai:'9';return p<q?-1:p>q?1:0});
-  if(!ev.length)return '';return '<h3>'+esc(g)+' ('+ev.length+')</h3>'+ev.map(function(o){var k=o.k,n=o.n;return '<button class="tcard" type="button" data-k="'+esc(k.kode)+'"><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta">'+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+feeTag(k)+'<span class="fit">Fit: '+esc(k.cocok)+'</span></div></button>'}).join('')}).join('')||'<p class="mut">No events.</p>'}
+  if(!ev.length)return '';return '<h3>'+esc(g)+' ('+ev.length+')</h3>'+ev.map(function(o){var k=o.k,n=o.n;return '<button class="tcard'+abu(n,k)+'" type="button" data-k="'+esc(k.kode)+'"><div class="nm">'+esc(k.singkat)+'</div>'+tagRow(k)+'<div class="meta">'+(n?'<span class="pill t-'+tone(n,k)+'">'+esc(label(n,k))+'</span><span>'+esc(rentang(n))+'</span>':'<span class="pill t-done">All done</span>')+feeTag(k)+'<span class="fit">Fit: '+esc(k.cocok)+'</span></div></button>'}).join('')}).join('')||'<p class="mut">No events.</p>'}
 function go(n){var VW=['sekarang','peta','jadwal','kegiatan','tipe','panduan'],rw=['riwayat','lewat','done','arsip'].indexOf(n)>=0,pl=n==='peluang',ds=!rw&&!pl&&VW.indexOf(n)<0,cur=ds?'dashboard':rw?'riwayat':(n==='jadwal'?'kegiatan':n);$('tabDash').hidden=!ds;$('tabRiw').hidden=!rw;$('tabPeluang').hidden=!pl;VW.forEach(function(v){$('v-'+v).hidden=v!==n});$('ringkas').hidden=!ds;document.querySelectorAll('nav a').forEach(function(a){var on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});var tj=rw&&n!=='riwayat'?$(n):null;if(tj)tj.scrollIntoView();else window.scrollTo(0,0)}
 function pesan(t){var p=$('pesan');p.textContent=t||'';p.hidden=!t}
 var antre={};
