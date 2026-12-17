@@ -32,8 +32,8 @@ window.claude={use:function(){return Promise.resolve(db)}};
 :root{--bg:#f3f5f9;--surface:#fff;--fg:#141c2e;--mut:#56607a;--line:#d7dce8;--acc:#1f3864;--soft:#e4e9f4;
 --late:#c00000;--late-f:#fff;--crit:#d93025;--crit-f:#fff;--week:#ffd966;--week-f:#3d2e00;--two:#e7eaf1;--two-f:#3b445c;--month:#e7eaf1;--month-f:#3b445c;--far:#e7eaf1;--far-f:#3b445c;--done:#b7e1cd;--done-f:#0f4d2f;--now:#1f3864;--now-f:#fff;--tutup:#dadde6;--tutup-f:#555e75;
 --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Figtree",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#7a5c00;--week-f:#ffe9a8;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#7a5c00;--week-f:#ffe9a8;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#f2c53d;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1522;--surface:#182033;--fg:#e8ecf5;--mut:#9aa5bd;--line:#2c3549;--acc:#9db8ee;--soft:#222c44;--late:#d9342b;--late-f:#fff;--crit:#e5483d;--crit-f:#fff;--week:#f2c53d;--week-f:#2e2200;--two:#2a3246;--two-f:#c5cde0;--month:#2a3246;--month-f:#c5cde0;--far:#2a3246;--far-f:#c5cde0;--done:#1a5238;--done-f:#bff0d6;--now:#9db8ee;--now-f:#0e1a33;--tutup:#333a4c;--tutup-f:#aab2c5;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -244,7 +244,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 </style>
 
 <nav aria-label="Page sections">
-<a href="#dashboard" id="navdash">Dashboard</a><a href="#sekarang">Now</a><a href="#riwayat" id="navriw">History</a><a href="#peluang" id="navpeluang">Not a paper</a><a href="#tipe">By type</a><a href="#peta">Month map</a><a href="#kegiatan">Events</a><a href="#panduan">Guide</a>
+<a href="#dashboard" id="navdash">Dashboard</a><a href="#sekarang">Upcoming</a><a href="#riwayat" id="navriw">History</a><a href="#peluang" id="navpeluang">Not a paper</a><a href="#tipe">By type</a><a href="#peta">Month map</a><a href="#kegiatan">Events</a><a href="#panduan">Guide</a>
 </nav>
 <main>
 <div id="alarm" role="alert" hidden></div>
@@ -272,7 +272,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 </section>
 <section id="tabPeluang" hidden>
 <h2 id="peluang">Not a paper</h2>
-<p class="mut lead">Opportunities with no paper or abstract to submit: jobs, fellowships, research grants, guest editing, free classes. They are kept out of the paper views (Dashboard, Now, History, Events, By type) and listed only here. Calendar reminders still run.</p>
+<p class="mut lead">Opportunities with no paper or abstract to submit: jobs, fellowships, research grants, guest editing, free classes. They are kept out of the paper views (Dashboard, Upcoming, History, Events, By type) and listed only here. Calendar reminders still run.</p>
 <div id="isipeluang"></div>
 </section>
 <section id="v-tipe" hidden>
@@ -283,7 +283,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <div id="isitipe"></div>
 </section>
 <section id="v-sekarang" hidden>
-<h2 id="sekarang">Now</h2>
+<h2 id="sekarang">Upcoming</h2>
 <div id="dekat"><p class="mut">Loading the agenda…</p></div>
 
 </section>
@@ -314,12 +314,12 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 <section id="v-panduan" hidden>
 <h2 id="panduan">Guide</h2>
 <div class="key" id="legenda" style="margin-bottom:10px"></div>
-<p style="font-size:14.5px"><b>Colours</b> (changed 17 Dec 2026): only steps from today to 7 days ahead are coloured, counted from the day you open the page: red for 0–3 days left, yellow for 4–7. Everything later, and everything already past, is grey. The window moves by itself each day.</p>
+<p style="font-size:14.5px"><b>Colours</b> (changed 17 Dec 2026): only steps from today to 7 days ahead are coloured, counted from the day you open the page: red for 0–3 days left, yellow for 4–7. Everything later, and everything already past, is grey. The large Next deadline card at the top skips events marked SKIP. The window moves by itself each day.</p>
 <p style="font-size:14.5px"><b>Advice</b> labels (added 8 Nov 2026) give my recommendation for each event, with the reason in the event card under "Should I go?": <b>&#9989; GO</b> = worth your time; <b>&#129300; MAYBE</b> = only under the stated condition; <b>&#10060; SKIP</b> = not worth it; <b>&#128452;&#65039; ARCHIVED</b> = you archived it. The advice weighs fit with your research (Islamic economics and finance, quantitative secondary data), indexing and credit points, cost and travel, warning signs, schedule clashes, and your workload as rector.</p>
 <p style="font-size:14.5px"><b>Submission fee</b> labels: green means free or no fee listed, orange means a fee applies in some cases, and "Not stated" means the call does not mention one, so check before submitting.</p>
 <p style="font-size:14.5px"><b>Indexing</b> labels (checked 5 Nov 2026): green = Scopus Q1–Q2, WoS SSCI/SCIE, Sinta 1–2, ABDC A/A*; orange = Scopus Q3–Q4, WoS ESCI, Sinta 3–6, DOAJ, EconLit; grey = not indexed or unconfirmed. Scopus quartiles follow SCImago SJR 2025, WoS follows the Clarivate Master Journal List, ABDC follows the 2022 list. One outlet can carry several labels; open an event to see each journal.</p>
 <p style="font-size:14.5px"><b>Warning</b> labels (added 6 Nov 2026) flag common signs of publication brokers or predatory journals: the journal or publisher is not named, submission goes to a personal Gmail/Hotmail or WhatsApp, indexing claims cannot be checked, "book your slot" wording, a commercial organiser, a new journal without ISSN or indexing, or promises not on the official site. Red <b>&#9940; HIGH RISK</b> = several strong signs, not recommended. Outlined <b>&#9888; CAUTION</b> = verify first; the publisher may still be legitimate. Open an event to see its reasons.</p><p style="font-size:14.5px"><b>PAK</b> labels (added 6 Nov 2026) say whether the output can be claimed as angka kredit for an Indonesian lecturer&#39;s academic rank, under Kepmendiktisaintek 39/M/KEP/2026: <b>&#9989; Claimable</b> and can meet syarat khusus; <b>&#128993; With conditions</b> (depends on indexing, publisher or SJR); <b>&#128313; Small credit</b> (presentation only, 5 points); <b>&#9940; Likely not credited</b> (journal outside Scopus/WoS, no ISSN, or unnamed); <b>&mdash; Not a scholarly output</b> (job, grant, fellowship, training). Each label shows an estimated figure (&asymp; points for a sole author); the event card splits it by author position: first + corresponding author 60%, co-author of 2 authors 40%, co-author of 3 authors 20%. Open an event for details.</p>
-<p style="font-size:14.5px"><b>Next 7 days</b> (changed 17 Dec 2026, replaces the Monday-to-Friday week) lists every open step from today to 7 days ahead, day by day, including events that are still running and the Not a paper items. Opened on the 17th it covers the 17th to the 24th; opened on the 23rd, the 23rd to the 30th. Days with nothing scheduled are left out. In Now, the list and each day are headings you can fold: tap the ▸ heading to hide or show what is under it. The Dashboard shows a one-line summary per day; Now shows the full rows with Done boxes.</p>
+<p style="font-size:14.5px"><b>Next 7 days</b> (changed 17 Dec 2026, replaces the Monday-to-Friday week) lists every open step from today to 7 days ahead, day by day, including events that are still running and the Not a paper items. Opened on the 17th it covers the 17th to the 24th; opened on the 23rd, the 23rd to the 30th. Days with nothing scheduled are left out. In Upcoming, the list and each day are headings you can fold: tap the ▸ heading to hide or show what is under it. The Dashboard shows a one-line summary per day; Upcoming shows the full rows with Done boxes.</p>
 <p style="font-size:14.5px"><b>Events</b> has two views: By event (one card per event, with every detail) and By date (every upcoming step, month by month). Switch with the two buttons at the top. <b>Index filter</b> (Events, By type): show only events whose outlet is Scopus Q1–Q2, any Scopus, Web of Science, or Sinta. Sort by index puts the strongest outlets first. Claims by organisers or posters do not count as indexed.</p>
 <p style="font-size:14.5px"><b>My submission</b> in each event card records your own manuscript for that event. Pick a status and its date, add the manuscript title, journal and manuscript ID, and a revision due date when you get one; tap Save. Each status change is logged with its date, and the status shows as a label on the event. This data stays on this page.</p>
 <p style="font-size:14.5px"><b>Not a paper</b> (added 7 Nov 2026) holds the opportunities with nothing to submit as a paper or abstract: jobs, fellowships, research grants, guest editing and free classes. They appear only in that tab, with their own Coming up, Overdue and Done lists, so the other tabs count papers only. Their calendar reminders still run.</p>
@@ -401,9 +401,9 @@ function lipat(key,tag,judul,isi,buka,lv,id){var o=buka?!open['tutup-'+key]:!!op
  return '<details class="hd '+(lv||'l1')+'"'+(id?' id="'+id+'"':'')+(buka?' data-c="'+key+'"':' data-o="'+key+'"')+(o?' open':'')+'><summary><'+tag+'>'+judul+'</'+tag+'></summary>'+isi+'</details>'}
 function pekanRingkas(){var mon=pekanMon(),P=pekanData(mon),d=pd(today),w=d.getDay();
  var h='<h2>'+pekanJudul()+' · '+rentang({mulai:P.a,akhir:P.f})+'</h2>';
- if(!P.L.length)return h+'<p class="mut">Nothing scheduled in the next 7 days. <a href="#sekarang">Open Now</a></p>';
+ if(!P.L.length)return h+'<p class="mut">Nothing scheduled in the next 7 days. <a href="#sekarang">Open Upcoming</a></p>';
  h+='<div class="note">'+P.hr.map(function(s,i){var x=pd(s),it=P.hari[i];if(!it.length)return '';
-  return '<div style="margin:3px 0"><b>'+HR[x.getDay()]+' '+x.getDate()+' '+BLN[x.getMonth()]+':</b> '+(it.length?it.map(function(y){return esc(y.t.judul)+(y.t.mulai<P.a?' (ongoing)':'')+(y.np?' <span class="mut">[not a paper]</span>':'')}).join('; '):'<span class="mut">—</span>')+'</div>'}).join('')+'<div style="margin-top:6px"><a href="#sekarang">Open Now for details and Done boxes</a></div></div>';
+  return '<div style="margin:3px 0"><b>'+HR[x.getDay()]+' '+x.getDate()+' '+BLN[x.getMonth()]+':</b> '+(it.length?it.map(function(y){return esc(y.t.judul)+(y.t.mulai<P.a?' (ongoing)':'')+(y.np?' <span class="mut">[not a paper]</span>':'')}).join('; '):'<span class="mut">—</span>')+'</div>'}).join('')+'<div style="margin-top:6px"><a href="#sekarang">Open Upcoming for details and Done boxes</a></div></div>';
  return h}
 function dash(A,lewat,m7,m30,sls,nx,aktif){
  var d=pd(today),tutup=A.filter(function(x){return x.k.tutup&&!S[x.t.id]}),jauh=aktif.length-lewat.length-m7.length-m30.length,tot=A.length,buka=K.filter(function(k){return !k.tutup});
@@ -434,7 +434,7 @@ function render(){
  var A=semua(),aktif=A.filter(function(x){return !S[x.t.id]&&!x.k.tutup});
  var lewat=aktif.filter(function(x){return x.t.akhir<today}),m7=aktif.filter(function(x){var s=sisa(x.t.mulai);return x.t.akhir>=today&&s<=7}),m30=aktif.filter(function(x){var s=sisa(x.t.mulai);return x.t.akhir>=today&&s>7&&s<=30}),sls=A.filter(function(x){return S[x.t.id]});
  $('ringkas').innerHTML='<div class="tiles"><a class="tile t-far" href="#lewat"><b>'+lewat.length+'</b><span>Overdue</span></a><div class="tile t-week"><b>'+m7.length+'</b><span>≤ 7 days</span></div><div class="tile t-month"><b>'+m30.length+'</b><span>8–30 days</span></div><a class="tile t-done" href="#done"><b>'+sls.length+'</b><span>Done</span></a></div>';
- var nx=aktif.filter(function(x){return x.t.jenis==='deadline'&&x.t.akhir>=today})[0],h='';
+ var nx=aktif.filter(function(x){return x.t.jenis==='deadline'&&x.t.akhir>=today&&((x.k.saran||SARAN[x.k.kode]||{}).level!=='lewati')})[0],h='';
  if(nx){var s=sisa(nx.t.mulai);h+='<div class="hero t-'+tone(nx.t,nx.k)+abu(nx.t,nx.k)+'"><div class="num"><b>'+s+'</b><span>'+(s===0?'TODAY':(s===1?'DAY LEFT':'DAYS LEFT'))+'</span></div><div class="txt"><details data-o="h-'+esc(nx.t.id)+'"'+(open['h-'+nx.t.id]?' open':'')+'><summary><div class="lbl">Next deadline · '+rentang(nx.t)+'</div><div class="ttl">'+esc(nx.t.judul)+'</div>'+tagRow(nx.k)+'<div class="meta"><span>'+esc(nx.k.singkat)+'</span>'+feeTag(nx.k)+noteChip(nx.k)+'</div>'+notePrev(nx.k)+'</summary><p class="kerja">'+linkify(nx.t.kerja)+'</p><p class="kerja">'+srcLink(nx.k)+lihatBtn(nx.k)+'</p>'+kalRow(nx.t,nx.k)+noteBox(nx.k)+'</details></div>'+sisi(nx.t,nx.k)+'</div>'}
  var ck=K.filter(function(k){return k.kode==='ICONZ'})[0];
  if(ck&&ck.catatan&&nx&&nx.k.kode==='ICONZ')h+='<p class="note">'+esc(ck.catatan)+'</p>';
